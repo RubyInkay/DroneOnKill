@@ -1,0 +1,146 @@
+using BepInEx;
+using R2API;
+using RoR2;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace DroneOnKillPlugin
+{
+    [BepInDependency(ItemAPI.PluginGUID)]
+    [BepInDependency(LanguageAPI.PluginGUID)]
+    // This attribute is required, and lists metadata for your plugin.
+    [BepInPlugin(PluginGUID, PluginName, PluginVersion)]
+
+    public class DroneOnKillPlugin : BaseUnityPlugin
+    {
+        public const string PluginGUID = PluginAuthor + "." + PluginName;
+        public const string PluginAuthor = "RubyInkay";
+        public const string PluginName = "DroneOnKillItems";
+        public const string PluginVersion = "1.0.0";
+
+        // The Awake() method is run at the very start when the game is initialized.
+        public void Awake()
+        {
+            // Init our logging class so that we can properly log for debugging
+            Log.Init(Logger);
+
+            // When something is killed, check for team, owner and items + roll for sonorous
+            GlobalEventManager.onCharacterDeathGlobal += GlobalEventManager_droneOwnerKillEffect;
+        }
+
+        private void GlobalEventManager_droneOwnerKillEffect(DamageReport report)
+        {
+            // If a character was killed by the world or someone without an owner, we shouldn't do anything.
+            if (!report.attacker || !report.attackerBody || !report.attackerOwnerMaster)
+            {
+                return;
+            }
+            CharacterBody attackerCharacterBody = report.attackerBody; //killer
+            CharacterBody attackerCharacterOwner = report.attackerOwnerMaster.GetBody(); //killers owner
+            if (!attackerCharacterOwner || !attackerCharacterOwner.isPlayerControlled) //not a player minion
+                return;
+            if (attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex || attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex)
+                return; //engi turrets have their own sonorous, clover, ultimate meal and purity
+
+            int sonorousCount = attackerCharacterOwner.inventory.GetItemCountEffective(DLC2Content.Items.ItemDropChanceOnKill); // count the amount of Sonorous Whispers
+            if (sonorousCount > 0)
+            {
+                int cloverCount = attackerCharacterOwner.inventory.GetItemCountEffective(RoR2Content.Items.Clover); // count the 57-leaf clovers
+                int purityCount = attackerCharacterOwner.inventory.GetItemCountEffective(RoR2Content.Items.LunarBadLuck); // count the purities
+                int ultMealCount = 0;
+                if (attackerCharacterOwner.GetBuffCount(DLC3Content.Buffs.UltimateMealBoost) > 0)
+                    ultMealCount = attackerCharacterOwner.inventory.GetItemCountEffective(DLC3Content.Items.UltimateMeal); // count active ultimate meals
+                PickupIndex droppedPickupIndex;
+                if (report.victimIsElite) // if elite, roll for item
+                {
+                    droppedPickupIndex = RollItem(cloverCount + (2*ultMealCount) - purityCount, false, true, sonorousCount);
+                    var droppedUniquePickup = new UniquePickup(droppedPickupIndex);
+                    RoR2.PickupDropletController.CreatePickupDroplet((UniquePickup)droppedUniquePickup, report.victim.body.corePosition, new Vector3(0.0F, 0.0F, 0.0F), false, false);
+                } //spawn item without momentum (sonorous item)
+                // vanilla sonorous also rolls seperately for elite and champion
+                if (report.victimIsChampion) // if champion, guaranteed item
+                {
+                    droppedPickupIndex = RollItem(cloverCount + (2 * ultMealCount) - purityCount, true, false, sonorousCount);
+                    var droppedUniquePickup = new UniquePickup(droppedPickupIndex);
+                    RoR2.PickupDropletController.CreatePickupDroplet((UniquePickup)droppedUniquePickup, report.victim.body.corePosition, new Vector3(0.0F, 0.0F, 0.0F), false, false);
+                } //spawn item without momentum (sonorous item)
+                
+            }
+            return;
+        }
+
+        private PickupIndex RollItem(int luck, bool isChampion, bool isElite, int sonorousCount)
+        {
+            if (isElite || isChampion)
+            {
+                int rollCount = luck + 1;
+                bool? succesFullRoll = null;
+                if (luck >= 0 && !isChampion)
+                {
+                    succesFullRoll = false;
+                    while (succesFullRoll == false && rollCount > 0)
+                    {
+                        bool rollResult = (UnityEngine.Random.Range(1, 101) <= sonorousCount + 4); // 5% + 1% per stack
+                        succesFullRoll = rollResult;
+                        rollCount--;
+                    }
+                }
+                else if(!isChampion)
+                {
+                    while (rollCount-1 <= 0)
+                    {
+                        bool rollResult = (UnityEngine.Random.Range(1, 101) <= sonorousCount + 4); // 5% + 1% per stack
+                        if (!rollResult)
+                            succesFullRoll = rollResult;
+                        rollCount++;
+                    }
+                    if(succesFullRoll == null) // if all rolls returned true, succesFullRoll should still be null
+                    {
+                        succesFullRoll = true;
+                    }
+                }
+
+                if (isChampion || succesFullRoll == true)
+                {
+                    int rolledItemRarity = UnityEngine.Random.Range(0, 1001);
+                    if (rolledItemRarity == 1000) // ~0.1% chance for red item item
+                    {
+                        return RandomRedItem();
+                    }
+                    if (rolledItemRarity <= 199) // ~19.9 % chance for green item
+                    {
+                        return RandomGreenItem();
+                    }
+                    else // ~80% chance for white item
+                    {
+                        return RandomWhiteItem();
+                    }
+                }
+            }
+            return PickupIndex.none;
+        }
+
+        private PickupIndex RandomRedItem()
+        {
+            List<PickupIndex> availableReds = Run.instance?.availableTier3DropList;
+            int redIndex = UnityEngine.Random.Range(0, availableReds.Count());
+            return availableReds[redIndex];
+        }
+
+        private PickupIndex RandomGreenItem()
+        {
+            List<PickupIndex> availableGreens = Run.instance?.availableTier2DropList;
+            int greenIndex = UnityEngine.Random.Range(0, availableGreens.Count());
+            return availableGreens[greenIndex];
+        }
+
+        private PickupIndex RandomWhiteItem()
+        {
+            List<PickupIndex> availableWhites = Run.instance?.availableTier1DropList;
+            int whiteIndex = UnityEngine.Random.Range(0, availableWhites.Count());
+            return availableWhites[whiteIndex];
+        }
+    }
+}
+
