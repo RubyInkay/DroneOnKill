@@ -51,26 +51,28 @@ namespace DroneOnKillPlugin
                 int ultMealCount = 0;
                 if (attackerCharacterOwner.GetBuffCount(DLC3Content.Buffs.UltimateMealBoost) > 0)
                     ultMealCount = attackerCharacterOwner.inventory.GetItemCountEffective(DLC3Content.Items.UltimateMeal); // count active ultimate meals
+                int eulogyCount = attackerCharacterOwner.inventory.GetItemCountEffective(DLC1Content.Items.RandomlyLunar); // count the eulogy zeros
                 PickupIndex droppedPickupIndex;
                 if (report.victimIsElite) // if elite, roll for item
                 {
-                    droppedPickupIndex = RollItem(cloverCount + (2*ultMealCount) - purityCount, false, true, sonorousCount);
-                    var droppedUniquePickup = new UniquePickup(droppedPickupIndex);
-                    RoR2.PickupDropletController.CreatePickupDroplet((UniquePickup)droppedUniquePickup, report.victim.body.corePosition, new Vector3(0.0F, 0.0F, 0.0F), false, false);
+                    droppedPickupIndex = RollItem(cloverCount + (2*ultMealCount) - purityCount, false, true, sonorousCount, eulogyCount);
+                    UniquePickup droppedUniquePickup;
+                    droppedUniquePickup = new UniquePickup(droppedPickupIndex);
+                    RoR2.PickupDropletController.CreatePickupDroplet(droppedUniquePickup, report.victim.body.corePosition, new Vector3(0.0F, 0.0F, 0.0F), false, false);
                 } //spawn item without momentum (sonorous item)
                 // vanilla sonorous also rolls seperately for elite and champion
                 if (report.victimIsChampion) // if champion, guaranteed item
                 {
-                    droppedPickupIndex = RollItem(cloverCount + (2 * ultMealCount) - purityCount, true, false, sonorousCount);
-                    var droppedUniquePickup = new UniquePickup(droppedPickupIndex);
-                    RoR2.PickupDropletController.CreatePickupDroplet((UniquePickup)droppedUniquePickup, report.victim.body.corePosition, new Vector3(0.0F, 0.0F, 0.0F), false, false);
+                    droppedPickupIndex = RollItem(cloverCount + (2 * ultMealCount) - purityCount, true, false, sonorousCount, eulogyCount);
+                    UniquePickup droppedUniquePickup = new UniquePickup(droppedPickupIndex);
+                    RoR2.PickupDropletController.CreatePickupDroplet(droppedUniquePickup, report.victim.body.corePosition, new Vector3(0.0F, 0.0F, 0.0F), false, false);
                 } //spawn item without momentum (sonorous item)
                 
             }
             return;
         }
 
-        private PickupIndex RollItem(int luck, bool isChampion, bool isElite, int sonorousCount)
+        private PickupIndex RollItem(int luck, bool isChampion, bool isElite, int sonorousCount, int eulogyCount)
         {
             if (isElite || isChampion)
             {
@@ -103,7 +105,10 @@ namespace DroneOnKillPlugin
 
                 if (isChampion || succesFullRoll == true)
                 {
-                    int rolledItemRarity = UnityEngine.Random.Range(0, 1001);
+                    bool giveLunarInstead = UnityEngine.Random.Range(0, 100) < (5 * eulogyCount);
+                    if (giveLunarInstead) // chance for item to turn into lunar with eulogy (5% + 5% per stack)
+                        return RandomLunarItem();
+                    int rolledItemRarity = UnityEngine.Random.Range(0, 1001); // roll between 1001 possibilities
                     if (rolledItemRarity == 1000) // ~0.1% chance for red item item
                     {
                         return RandomRedItem();
@@ -122,25 +127,30 @@ namespace DroneOnKillPlugin
         }
 
         private PickupIndex RandomRedItem()
-        {
+        { //only take from the list of available red items, (base game + additional dlc enabled)
             List<PickupIndex> availableReds = Run.instance?.availableTier3DropList;
             int redIndex = UnityEngine.Random.Range(0, availableReds.Count());
             return availableReds[redIndex];
         }
 
         private PickupIndex RandomGreenItem()
-        {
+        { //only take from the list of available green items, (base game + additional dlc enabled)
             List<PickupIndex> availableGreens = Run.instance?.availableTier2DropList;
             int greenIndex = UnityEngine.Random.Range(0, availableGreens.Count());
             return availableGreens[greenIndex];
         }
 
         private PickupIndex RandomWhiteItem()
-        {
+        { //only take from the list of available white items, (base game + additional dlc enabled)
             List<PickupIndex> availableWhites = Run.instance?.availableTier1DropList;
             int whiteIndex = UnityEngine.Random.Range(0, availableWhites.Count());
             return availableWhites[whiteIndex];
         }
+        private PickupIndex RandomLunarItem() // eulogy zero
+        { //only take from the list of available lunar items, (base game + additional dlc enabled)
+            List<PickupIndex> availableLunars = Run.instance?.availableLunarItemDropList;
+            int lunarIndex = UnityEngine.Random.Range(0, availableLunars.Count());
+            return availableLunars[lunarIndex];
+        }
     }
 }
-
