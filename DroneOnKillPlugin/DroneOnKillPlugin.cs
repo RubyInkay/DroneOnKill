@@ -41,7 +41,7 @@ namespace DroneOnKillPlugin
             if (!attackerCharacterOwner || !attackerCharacterOwner.isPlayerControlled) //not a player minion
                 return;
             if (attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex || attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex)
-                return; //engi turrets have their own sonorous, clover, ultimate meal and purity
+                return; //engi turrets have their own sonorous, clover, ultimate meal, purity and eulogy zero
 
             int sonorousCount = attackerCharacterOwner.inventory.GetItemCountEffective(DLC2Content.Items.ItemDropChanceOnKill); // count the amount of Sonorous Whispers
             if (sonorousCount > 0)
@@ -129,6 +129,9 @@ namespace DroneOnKillPlugin
         { //only take from the list of available red items, (base game + additional dlc enabled)
             List<PickupIndex> availableReds = Run.instance?.availableTier3DropList;
             int redIndex = UnityEngine.Random.Range(0, availableReds.Count());
+#if DEBUG
+            Log.Info($"Rolled legendary item: {availableReds[redIndex]}");
+#endif
             return availableReds[redIndex];
         }
 
@@ -136,6 +139,9 @@ namespace DroneOnKillPlugin
         { //only take from the list of available green items, (base game + additional dlc enabled)
             List<PickupIndex> availableGreens = Run.instance?.availableTier2DropList;
             int greenIndex = UnityEngine.Random.Range(0, availableGreens.Count());
+#if DEBUG
+            Log.Info($"Rolled uncommon item: {availableGreens[greenIndex]}");
+#endif
             return availableGreens[greenIndex];
         }
 
@@ -143,6 +149,9 @@ namespace DroneOnKillPlugin
         { //only take from the list of available white items, (base game + additional dlc enabled)
             List<PickupIndex> availableWhites = Run.instance?.availableTier1DropList;
             int whiteIndex = UnityEngine.Random.Range(0, availableWhites.Count());
+#if DEBUG
+            Log.Info($"Rolled common item: {availableWhites[whiteIndex]}");
+#endif
             return availableWhites[whiteIndex];
         }
 
@@ -150,7 +159,9 @@ namespace DroneOnKillPlugin
         { //only take from the list of available lunar items, (base game + additional dlc enabled)
             List<PickupIndex> availableLunars = Run.instance?.availableLunarItemDropList;
             int lunarIndex = UnityEngine.Random.Range(0, availableLunars.Count());
+#if DEBUG
             Log.Info($"Rolled lunar item: {availableLunars[lunarIndex]}");
+#endif
             return availableLunars[lunarIndex];
         }
     }
