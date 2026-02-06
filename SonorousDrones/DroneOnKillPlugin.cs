@@ -23,8 +23,9 @@ namespace DroneOnKillPlugin
         public void Awake()
         {
             // Init our logging class so that we can properly log for debugging
+#if DEBUG
             Log.Init(Logger);
-
+#endif
             // When something is killed, check for team, owner and items + roll for sonorous
             GlobalEventManager.onCharacterDeathGlobal += GlobalEventManager_droneOwnerKillEffect;
         }
@@ -106,7 +107,9 @@ namespace DroneOnKillPlugin
                 {
                     bool giveLunarInstead = UnityEngine.Random.Range(0, 100) < (5 * eulogyCount);
                     if (giveLunarInstead) // chance for item to turn into lunar with eulogy (5% + 5% per stack)
+                    {
                         return RandomLunarItem();
+                    }
                     int rolledItemRarity = UnityEngine.Random.Range(0, 1001); // roll between 1001 possibilities
                     if (rolledItemRarity == 1000) // ~0.1% chance for red item item
                     {
