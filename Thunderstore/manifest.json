@@ -1,12 +1,12 @@
 ﻿{
 	"name": "SonorousDrones",
-	"version_number": "1.0.0",
-	"website_url": "",
-	"description": "A simple mod that makes drone kills also drop items according to Sonorous Whispers' item drop table and chance.",
+	"version_number": "1.1.0",
+	"website_url": "https://github.com/RubyInkay/DroneOnKill/issues",
+	"description": "A simple mod that makes ally kills also drop items according to Sonorous Whispers' item drop table and chance.",
 	"dependencies": [
 		"bbepis-BepInExPack-5.4.2108",
 		"RiskofThunder-HookGenPatcher-1.2.3",
-		"RiskofThunder-R2API_Items-1.0.1",
-		"RiskofThunder-R2API_Language-1.0.0"
+		"RiskofThunder-R2API_Language-1.0.0",
+    	"Rune580-Risk_Of_Options-2.8.4"
 	]
 }

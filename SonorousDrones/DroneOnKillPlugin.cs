@@ -17,9 +17,9 @@ namespace DroneOnKillPlugin
         public const string PluginGUID = PluginAuthor + "." + PluginName;
         public const string PluginAuthor = "RubyInkay";
         public const string PluginName = "DroneOnKillItems";
-        public const string PluginVersion = "1.0.1";
+        public const string PluginVersion = "1.1.0";
 
-        public static bool RooInstalled => Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions");
+        public static bool RoOInstalled => Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions");
         // The Awake() method is run at the very start when the game is initialized.
         public void Awake()
         {
