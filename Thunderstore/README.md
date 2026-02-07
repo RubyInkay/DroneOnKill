@@ -5,8 +5,8 @@ The rolls have compatibility with luck (57-Leaf Clover, Purity and Ultimate Meal
 <img src="https://github.com/RubyInkay/DroneOnKill/blob/main/DroneSonorousExample.gif?raw=true">
 
 ## Planned features/fixes
-- Compatibility with Quality Sonorous Whispers from the Quality Mode
-- Settings for turning on/off several options (such as turning on/off Engi turrets)
+- Compatibility with Quality Sonorous Whispers from the Quality Mod
+- Settings for turning on/off several options (such as turning on/off Engi turrets also inheriting Sonorous Whispers)
 - Running the original game script instead of "copying" the code
 
 ## Possible future features
