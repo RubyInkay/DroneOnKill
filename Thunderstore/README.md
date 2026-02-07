@@ -1,6 +1,7 @@
 # Sonorous Drones
 Whenever a drone gets an elite/champion kill, if the owner of the drone has a Sonorous Whispers, the item drop roll will still roll. It basically count drone kills as your kills for Sonorous Whispers.
 The rolls have compatibility with luck (57-Leaf Clover, Purity and Ultimate Meal) and with the Lunar converting effect of Eulogy Zero.
+
 <img src="https://github.com/RubyInkay/DroneOnKill/blob/main/DroneSonorousExample.gif?raw=true">
 
 ## Planned features/fixes
