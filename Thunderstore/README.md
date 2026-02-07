@@ -25,7 +25,7 @@ The rolls have compatibility with luck (57-Leaf Clover, Purity and Ultimate Meal
   - Ceremonial Dagger
   - Frost Relic
   - Happiest Mask
-  - Soulnound Catalyst
+  - Soulbound Catalyst
   - Wake of Vultures
   - Brainstalks
   - Resonance Disc
