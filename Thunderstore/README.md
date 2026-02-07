@@ -34,5 +34,3 @@ The rolls have compatibility with luck (57-Leaf Clover, Purity and Ultimate Meal
   - Defense Nucleus
 - Quality items with on-kill effects
 - On-kill items added by content mods
-
-Description.
