@@ -1,4 +1,5 @@
 using BepInEx;
+using BepInEx.Bootstrap;
 using R2API;
 using RoR2;
 using System.Collections.Generic;
@@ -7,18 +8,18 @@ using UnityEngine;
 
 namespace DroneOnKillPlugin
 {
-    [BepInDependency(ItemAPI.PluginGUID)]
     [BepInDependency(LanguageAPI.PluginGUID)]
-    // This attribute is required, and lists metadata for your plugin.
     [BepInPlugin(PluginGUID, PluginName, PluginVersion)]
+    [BepInDependency(RiskOfOptions.PluginInfo.PLUGIN_GUID, BepInDependency.DependencyFlags.SoftDependency)]
 
     public class DroneOnKillPlugin : BaseUnityPlugin
     {
         public const string PluginGUID = PluginAuthor + "." + PluginName;
         public const string PluginAuthor = "RubyInkay";
         public const string PluginName = "DroneOnKillItems";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.0.1";
 
+        public static bool RooInstalled => Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions");
         // The Awake() method is run at the very start when the game is initialized.
         public void Awake()
         {
