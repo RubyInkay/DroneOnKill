@@ -19,14 +19,19 @@ namespace DroneOnKillPlugin
         public const string PluginName = "DroneOnKillItems";
         public const string PluginVersion = "1.1.0";
 
+        internal static DroneOnKillPlugin Instance { get; private set; }
+
         public static bool RoOInstalled => Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions");
         // The Awake() method is run at the very start when the game is initialized.
         public void Awake()
         {
+            Instance = this;
             // Init our logging class so that we can properly log for debugging
 #if DEBUG
             Log.Init(Logger);
 #endif
+            ModConfig.Init();
+
             // When something is killed, check for team, owner and items + roll for sonorous
             GlobalEventManager.onCharacterDeathGlobal += GlobalEventManager_droneOwnerKillEffect;
         }

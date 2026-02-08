@@ -126,8 +126,12 @@ namespace DroneOnKillPlugin
         public static void InitRoO()
         {
             ModSettingsManager.SetModDescription("SonorousDrones");
-            string pathString = "\\..\\Thunderstore\\icon.png";
-            var iconStream = File.ReadAllBytes(pathString);
+            string pathString = Path.GetDirectoryName(DroneOnKillPlugin.Instance.Info.Location);
+#if DEBUG
+            Log.Debug($"path to plugin: {pathString}");
+#endif
+            string iconPath = pathString.Substring(0, pathString.Length - 15);
+            var iconStream = File.ReadAllBytes(Path.Combine(iconPath, "icon.png"));
             var tex = new UnityEngine.Texture2D(256, 256);
             UnityEngine.ImageConversion.LoadImage(tex, iconStream);
             var icon = UnityEngine.Sprite.Create(tex, new UnityEngine.Rect(0, 0, 256, 256), new UnityEngine.Vector2(0.5f, 0.5f));
@@ -139,7 +143,7 @@ namespace DroneOnKillPlugin
         {
             ConfigEntry<bool> entry = configFile.Bind(configDef, defaultValue, configDesc);
             if(DroneOnKillPlugin.RoOInstalled)
-                ModSettingsManager.AddOption(new RiskOfOptions.Options.CheckBoxOption(entry));
+                ModSettingsManager.AddOption(new RiskOfOptions.Options.CheckBoxOption(entry), DroneOnKillPlugin.PluginGUID, DroneOnKillPlugin.PluginName);
             return entry;
         }
     }
