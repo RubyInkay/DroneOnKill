@@ -9,15 +9,15 @@ namespace DroneOnKillPlugin
     {
         internal static ConfigFile sonorousDronesConfig;
         //Header names
-        const string CharAllies = "Character Allies";
-        const string ItemAllies = "Item Allies";
-        const string EquipAllies = "Equipment Allies";
-        const string Drones = "Drones";
+        public const string CharAllies = "Character Allies";
+        public const string ItemAllies = "Item Allies";
+        public const string EquipAllies = "Equipment Allies";
+        public const string Drones = "Drones";
+        public const string Special = "Special settings";
         
         //Character related allies
         public static ConfigEntry<bool> engiWalkTurretActive;
         public static ConfigEntry<bool> engiStayTurretActive;
-        public static ConfigEntry<bool> engiTurretDoubleDrop;
         public static ConfigEntry<bool> operatorCROSSHAIRSActive;
         public static ConfigEntry<bool> operatorDOCActive;
         public static ConfigEntry<bool> operatorCHIRPActive;
@@ -35,7 +35,6 @@ namespace DroneOnKillPlugin
         public static ConfigEntry<bool> zoeaReaverActive;
         public static ConfigEntry<bool> zoeaJailerActive;
         public static ConfigEntry<bool> zoeaDevastatorActive;
-        public static ConfigEntry<bool> engiTurretZoeaActive;
         public static ConfigEntry<bool> aurelioniteActive;
 
         //Equipment spawned allies
@@ -58,6 +57,11 @@ namespace DroneOnKillPlugin
         public static ConfigEntry<bool> tc280DroneActive;
         public static ConfigEntry<bool> freezeDroneActive;
         public static ConfigEntry<bool> bombardmentDroneActive;
+
+        //Special
+        public static ConfigEntry<bool> engiTurretDoubleDrop;
+        public static ConfigEntry<bool> engiTurretZoeaActive;
+        public static ConfigEntry<bool> onlyWhenSpareParts;
 
         public static void Init()
         {
@@ -92,7 +96,6 @@ namespace DroneOnKillPlugin
             zoeaReaverActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(ItemAllies, "Void Reaver"), true, new ConfigDescription("Execute the item roll for a friendly Void Reaver (Newly Hatched Zoea)"));
             zoeaJailerActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(ItemAllies, "Void Jailer"), true, new ConfigDescription("Execute the item roll for a friendly Void Jailer (Newly Hatched Zoea)"));
             zoeaDevastatorActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(ItemAllies, "Void Devastator"), true, new ConfigDescription("Execute the item roll for a friendly Void Devastator (Newly Hatched Zoea)"));
-            engiTurretZoeaActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(ItemAllies, "Void Allies of Engineer Turret"), true, new ConfigDescription("Execute the item roll for friendly Void Allies of engineer turrets (Newly Hatched Zoea)"));
 
         // Equipment Allies
             // Goobo Jr.
@@ -121,21 +124,31 @@ namespace DroneOnKillPlugin
             freezeDroneActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Drones, "Freeze Drone"), true, new ConfigDescription("Execute the item roll for Freeze Drones"));
             tc280DroneActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Drones, "TC-280 Prototype"), true, new ConfigDescription("Execute the item roll for TC-280 Prototypes"));
 
+        // Special
+            engiTurretDoubleDrop = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Ignore ally inventory"), false, new ConfigDescription("Execute the item roll even if ally already has a Sonorous Whispers"));
+            engiTurretZoeaActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Void Allies of Engineer Turret"), true, new ConfigDescription("Execute the item roll for friendly Void Allies of engineer turrets (Newly Hatched Zoea)"));
+            onlyWhenSpareParts = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Only when Spare Drone Parts"), false, new ConfigDescription("Execute the item roll only when you have Spare Drone Parts"));
         }
 
         public static void InitRoO()
         {
             ModSettingsManager.SetModDescription("SonorousDrones");
-            string pathString = Path.GetDirectoryName(DroneOnKillPlugin.Instance.Info.Location);
+            try
+            {
+                string pathString = Path.GetDirectoryName(DroneOnKillPlugin.Instance.Info.Location);
+                string iconPath = pathString.Substring(0, pathString.Length - 15);
+                var iconStream = File.ReadAllBytes(Path.Combine(iconPath, "icon.png"));
+                var tex = new UnityEngine.Texture2D(256, 256);
+                UnityEngine.ImageConversion.LoadImage(tex, iconStream);
+                var icon = UnityEngine.Sprite.Create(tex, new UnityEngine.Rect(0, 0, 256, 256), new UnityEngine.Vector2(0.5f, 0.5f));
+                ModSettingsManager.SetModIcon(icon);
+            }
+            catch
+            {
 #if DEBUG
-            Log.Debug($"path to plugin: {pathString}");
+                Log.Debug("Could not find icon image.");
 #endif
-            string iconPath = pathString.Substring(0, pathString.Length - 15);
-            var iconStream = File.ReadAllBytes(Path.Combine(iconPath, "icon.png"));
-            var tex = new UnityEngine.Texture2D(256, 256);
-            UnityEngine.ImageConversion.LoadImage(tex, iconStream);
-            var icon = UnityEngine.Sprite.Create(tex, new UnityEngine.Rect(0, 0, 256, 256), new UnityEngine.Vector2(0.5f, 0.5f));
-            ModSettingsManager.SetModIcon(icon);
+            }
             return;
         }
 

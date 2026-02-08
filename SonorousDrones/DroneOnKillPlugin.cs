@@ -1,5 +1,6 @@
 using BepInEx;
 using BepInEx.Bootstrap;
+using BepInEx.Configuration;
 using R2API;
 using RoR2;
 using System.Collections.Generic;
@@ -22,10 +23,19 @@ namespace DroneOnKillPlugin
         internal static DroneOnKillPlugin Instance { get; private set; }
 
         public static bool RoOInstalled => Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions");
+
+        private static bool?[] activeAllies = new bool?[227]; //highest ally bodyindex is 226 (friendly void devastator) for now
+
+
+
         // The Awake() method is run at the very start when the game is initialized.
         public void Awake()
         {
             Instance = this;
+            for(int i = 0; i < activeAllies.Length-1; i--)
+            {
+                activeAllies[i] = null; //create empty settings list
+            }
             // Init our logging class so that we can properly log for debugging
 #if DEBUG
             Log.Init(Logger);
@@ -34,6 +44,7 @@ namespace DroneOnKillPlugin
 
             // When something is killed, check for team, owner and items + roll for sonorous
             GlobalEventManager.onCharacterDeathGlobal += GlobalEventManager_droneOwnerKillEffect;
+            Run.onRunStartGlobal += Run_OnRunStartGlobal_storeSettings;
         }
 
         private void GlobalEventManager_droneOwnerKillEffect(DamageReport report)
@@ -172,6 +183,88 @@ namespace DroneOnKillPlugin
             Log.Info($"Rolled lunar item: {availableLunars[lunarIndex]}");
 #endif
             return availableLunars[lunarIndex];
+        }
+
+        private void Run_OnRunStartGlobal_storeSettings(Run runObject)
+        {
+            //bodies with bodyindex of allies get checked for droptable
+            activeAllies[(int)RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex] = ModConfig.engiStayTurretActive.Value; //77
+            activeAllies[(int)RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex] = ModConfig.engiWalkTurretActive.Value; //78
+            activeAllies[(int)DLC3Content.BodyPrefabs.DTGunnerDroneBody.bodyIndex] = ModConfig.operatorCROSSHAIRSActive.Value; //48
+            activeAllies[(int)DLC3Content.BodyPrefabs.DTHealingDroneBody.bodyIndex] = ModConfig.operatorDOCActive.Value; //52
+            activeAllies[(int)DLC3Content.BodyPrefabs.DTHaulerDroneBody.bodyIndex] = ModConfig.operatorCHIRPActive.Value; //50
+            activeAllies[(int)LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/BeetleGuardAllyBody").GetComponent<CharacterBody>().bodyIndex] = ModConfig.beetleGuardActive.Value; //18
+            activeAllies[(int)DLC3Content.BodyPrefabs.FriendUnitBody.bodyIndex] = ModConfig.bestBuddyActive.Value; //93
+            activeAllies[(int)LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/RoboBallRedBuddyBody").GetComponent<CharacterBody>().bodyIndex] = ModConfig.quietProbeActive.Value; //169
+            activeAllies[(int)LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/RoboBallGreenBuddyBody").GetComponent<CharacterBody>().bodyIndex] = ModConfig.delightedProbeActive.Value; //167
+            activeAllies[(int)DLC1Content.BodyPrefabs.DroneCommanderBody.bodyIndex] = ModConfig.droneManActive.Value; //68
+            activeAllies[(int)DLC3Content.BodyPrefabs.DroneBomberBody.bodyIndex] = ModConfig.droneBoyActive.Value; //67
+            activeAllies[(int)LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/SquidTurretBody").GetComponent<CharacterBody>().bodyIndex] = ModConfig.squidTurretActive.Value; //203
+            activeAllies[(int)DLC1Content.BodyPrefabs.MinorConstructOnKillBody.bodyIndex] = ModConfig.alphaConstructActive.Value; //151
+            activeAllies[(int)RoR2Content.BodyPrefabs.NullifierAllyBody.bodyIndex] = ModConfig.zoeaReaverActive.Value; //154
+            activeAllies[(int)DLC1Content.BodyPrefabs.VoidJailerAllyBody.bodyIndex] = ModConfig.zoeaJailerActive.Value; //224
+            activeAllies[(int)DLC1Content.BodyPrefabs.VoidMegaCrabAllyBody.bodyIndex] = ModConfig.zoeaDevastatorActive.Value; //226
+            activeAllies[(int)RoR2Content.BodyPrefabs.TitanGoldBody.bodyIndex] = ModConfig.aurelioniteActive.Value; //212
+            activeAllies[(int)RoR2Content.BodyPrefabs.BackupDroneBody.bodyIndex] = ModConfig.strikeDroneActive.Value; //8
+            activeAllies[(int)RoR2Content.BodyPrefabs.EquipmentDroneBody.bodyIndex] = ModConfig.equipmentDroneActive.Value; //79
+            activeAllies[(int)RoR2Content.BodyPrefabs.Turret1Body.bodyIndex] = ModConfig.gunnerTurretActive.Value; //215
+            activeAllies[(int)RoR2Content.BodyPrefabs.Drone1Body.bodyIndex] = ModConfig.gunnerDroneActive.Value; //62
+            activeAllies[(int)RoR2Content.BodyPrefabs.Drone2Body.bodyIndex] = ModConfig.healingDroneActive.Value; //64
+            activeAllies[(int)DLC3Content.BodyPrefabs.HaulerDroneBody.bodyIndex] = ModConfig.transportDroneActive.Value; //107
+            activeAllies[(int)DLC3Content.BodyPrefabs.JunkDroneBody.bodyIndex] = ModConfig.junkDroneActive.Value; //123
+            activeAllies[(int)DLC3Content.BodyPrefabs.CleanupDroneBody.bodyIndex] = ModConfig.cleanupDroneActive.Value; //40
+            activeAllies[(int)RoR2Content.BodyPrefabs.FlameDroneBody.bodyIndex] = ModConfig.incineratorDroneActive.Value; //90
+            activeAllies[(int)RoR2Content.BodyPrefabs.MissileDroneBody.bodyIndex] = ModConfig.missileDroneActive.Value; //152
+            activeAllies[(int)DLC3Content.BodyPrefabs.RechargeDroneBody.bodyIndex] = ModConfig.barrierDroneActive.Value; //164
+            activeAllies[(int)DLC3Content.BodyPrefabs.JailerDroneBody.bodyIndex] = ModConfig.jailerDroneActive.Value; //119
+            activeAllies[(int)RoR2Content.BodyPrefabs.EmergencyDroneBody.bodyIndex] = ModConfig.emergencyDroneActive.Value; //72
+            activeAllies[(int)RoR2Content.BodyPrefabs.MegaDroneBody.bodyIndex] = ModConfig.tc280DroneActive.Value; //138
+            activeAllies[(int)DLC3Content.BodyPrefabs.CopycatDroneBody.bodyIndex] = ModConfig.freezeDroneActive.Value; //44
+            activeAllies[(int)DLC3Content.BodyPrefabs.BombardmentDroneBody.bodyIndex] = ModConfig.bombardmentDroneActive.Value; //26
+
+            //these need additional logic
+            //activeAllies[(int)] = ModConfig.maskMinionsActive.Value;
+            //activeAllies[(int)] = ModConfig.gooboJRActive.Value;
+
+            //additional settings (different list)
+            //activeAllies[(int)] = ModConfig.engiTurretDoubleDrop.Value; //
+            //activeAllies[(int)] = ModConfig.engiTurretZoeaActive.Value;
+
+#if DEBUG
+            Log.Info($"Engi Stationary Turret: {RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex}"); //77
+            Log.Info($"Engi Walking Turret: {RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex}"); //78
+            Log.Info($"Operator CROSSHAIRS Drone: {DLC3Content.BodyPrefabs.DTGunnerDroneBody.bodyIndex}"); //48
+            Log.Info($"Operator DOC Drone: {DLC3Content.BodyPrefabs.DTHealingDroneBody.bodyIndex}"); //52
+            Log.Info($"Operator CHIRP Drone: {DLC3Content.BodyPrefabs.DTHaulerDroneBody.bodyIndex}"); //50
+            Log.Info($"Beetle Guard: {LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/BeetleGuardAllyBody").GetComponent<CharacterBody>().bodyIndex}"); //18
+            Log.Info($"Best Buddy: {DLC3Content.BodyPrefabs.FriendUnitBody.bodyIndex}"); //93
+            Log.Info($"Quiet Probe: {LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/RoboBallRedBuddyBody").GetComponent<CharacterBody>().bodyIndex}"); //169
+            Log.Info($"Delighted Probe: {LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/RoboBallGreenBuddyBody").GetComponent<CharacterBody>().bodyIndex}"); //167
+            Log.Info($"Col. Droneman: {DLC1Content.BodyPrefabs.DroneCommanderBody.bodyIndex}"); //68
+            Log.Info($"Lt. Droneboy: {DLC3Content.BodyPrefabs.DroneBomberBody.bodyIndex}"); //67
+            Log.Info($"Squid Turret: {LegacyResourcesAPI.Load<GameObject>("Prefabs/CharacterBodies/SquidTurretBody").GetComponent<CharacterBody>().bodyIndex}"); //203
+            Log.Info($"Defense Nucleus Construct: {DLC1Content.BodyPrefabs.MinorConstructOnKillBody.bodyIndex}"); //151
+            Log.Info($"Newly Hatched Zoea Reaver: {RoR2Content.BodyPrefabs.NullifierAllyBody.bodyIndex}"); //154
+            Log.Info($"Newly Hatched Zoea Jailer: {DLC1Content.BodyPrefabs.VoidJailerAllyBody.bodyIndex}"); //224
+            Log.Info($"Newly Hatched Zoea Devastator: {DLC1Content.BodyPrefabs.VoidMegaCrabAllyBody.bodyIndex}"); //226
+            Log.Info($"Aurelionite: {RoR2Content.BodyPrefabs.TitanGoldBody.bodyIndex}"); //212
+            Log.Info($"Strike Drone: {RoR2Content.BodyPrefabs.BackupDroneBody.bodyIndex}"); //8
+            Log.Info($"Equipment Drone: {RoR2Content.BodyPrefabs.EquipmentDroneBody.bodyIndex}"); //79
+            Log.Info($"Gunner Turret: {RoR2Content.BodyPrefabs.Turret1Body.bodyIndex}"); //215
+            Log.Info($"Gunner Drone: {RoR2Content.BodyPrefabs.Drone1Body.bodyIndex}"); //62
+            Log.Info($"Healing Drone: {RoR2Content.BodyPrefabs.Drone2Body.bodyIndex}"); //64
+            Log.Info($"Transport Drone: {DLC3Content.BodyPrefabs.HaulerDroneBody.bodyIndex}"); //107
+            Log.Info($"Junk Drone: {DLC3Content.BodyPrefabs.JunkDroneBody.bodyIndex}"); //123
+            Log.Info($"Cleanup Drone: {DLC3Content.BodyPrefabs.CleanupDroneBody.bodyIndex}"); //40
+            Log.Info($"Incinerator Drone: {RoR2Content.BodyPrefabs.FlameDroneBody.bodyIndex}"); //90
+            Log.Info($"Missile Drone: {RoR2Content.BodyPrefabs.MissileDroneBody.bodyIndex}"); //152
+            Log.Info($"Barrier Drone: {DLC3Content.BodyPrefabs.RechargeDroneBody.bodyIndex}"); //164
+            Log.Info($"Jailer Drone: {DLC3Content.BodyPrefabs.JailerDroneBody.bodyIndex}"); //119
+            Log.Info($"Emergency Drone: {RoR2Content.BodyPrefabs.EmergencyDroneBody.bodyIndex}"); //72
+            Log.Info($"TC-280 Prototype: {RoR2Content.BodyPrefabs.MegaDroneBody.bodyIndex}"); //138
+            Log.Info($"Freeze Drone: {DLC3Content.BodyPrefabs.CopycatDroneBody.bodyIndex}"); //44
+            Log.Info($"Bombardement Drone: {DLC3Content.BodyPrefabs.BombardmentDroneBody.bodyIndex}"); //26
+#endif
         }
     }
 }
