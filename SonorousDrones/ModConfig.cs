@@ -60,7 +60,6 @@ namespace DroneOnKillPlugin
 
         //Special
         public static ConfigEntry<bool> engiTurretDoubleDrop;
-        public static ConfigEntry<bool> engiTurretZoeaActive;
         public static ConfigEntry<bool> onlyWhenSpareParts;
 
         public static void Init()
@@ -126,7 +125,6 @@ namespace DroneOnKillPlugin
 
         // Special
             engiTurretDoubleDrop = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Ignore ally inventory"), false, new ConfigDescription("Execute the item roll even if ally already has a Sonorous Whispers"));
-            engiTurretZoeaActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Void Allies of Engineer Turret"), true, new ConfigDescription("Execute the item roll for friendly Void Allies of engineer turrets (Newly Hatched Zoea)"));
             onlyWhenSpareParts = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Only when Spare Drone Parts"), false, new ConfigDescription("Execute the item roll only when you have Spare Drone Parts"));
         }
 

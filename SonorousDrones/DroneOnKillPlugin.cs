@@ -25,14 +25,21 @@ namespace DroneOnKillPlugin
         public static bool RoOInstalled => Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions");
 
         private static bool?[] activeAllies = new bool?[227]; //highest ally bodyindex is 226 (friendly void devastator) for now
+        private static bool[] specialSettings = new bool[5]; //special settings
 
-
+        private enum specialSetting
+        {
+            turretDouble = 0,
+            onlySDP = 1,
+            goobo = 2,
+            happyMask = 3
+        }
 
         // The Awake() method is run at the very start when the game is initialized.
         public void Awake()
         {
             Instance = this;
-            for(int i = 0; i < activeAllies.Length-1; i--)
+            for(int i = 0; i < activeAllies.Length; i++)
             {
                 activeAllies[i] = null; //create empty settings list
             }
@@ -55,12 +62,38 @@ namespace DroneOnKillPlugin
                 return;
             }
             CharacterBody attackerCharacterBody = report.attackerBody; //killer
-            CharacterBody attackerCharacterOwner = report.attackerOwnerMaster.GetBody(); //killers owner
-            if (!attackerCharacterOwner || !attackerCharacterOwner.isPlayerControlled) //not a player minion
+            if(activeAllies[(int)attackerCharacterBody.bodyIndex]==false || activeAllies[(int)attackerCharacterBody.bodyIndex] == null)
+            {
+                if (!specialSettings[(int)specialSetting.happyMask])
+                {
+                    if (attackerCharacterBody.inventory.GetItemCountEffective(RoR2Content.Items.Ghost) >= 1)
+                        return;
+                }
+                if(!specialSettings[(int)specialSetting.goobo])
+                {
+                    if (attackerCharacterBody.inventory.GetItemCountEffective(DLC1Content.Items.GummyCloneIdentifier) >= 1)
+                        return;
+                }
                 return;
-            if (attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex || attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex)
-                return; //engi turrets have their own sonorous, clover, ultimate meal, purity and eulogy zero
+            }
+            if(specialSettings[(int)specialSetting.onlySDP])
+            {
+                if (attackerCharacterBody.inventory.GetItemCountEffective(DLC1Content.Items.DroneWeaponsBoost) == 0)
+                    return;
+            }
+            CharacterBody attackerCharacterOwner = report.attackerOwnerMaster.GetBody(); //killers owner
 
+            if (!attackerCharacterOwner || 
+                (!attackerCharacterOwner.isPlayerControlled && 
+                (!specialSettings[(int)specialSetting.turretDouble] && 
+                !(attackerCharacterBody == RoR2Content.BodyPrefabs.EngiWalkerTurretBody || 
+                attackerCharacterBody == RoR2Content.BodyPrefabs.EngiTurretBody)))) //not a player minion
+                return;
+            if (!specialSettings[(int)specialSetting.turretDouble] && (attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex || attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex))
+                return; //engi turrets have their own sonorous, clover, ultimate meal, purity and eulogy zero
+#if DEBUG
+            Log.Debug($"Owner of {attackerCharacterBody} is {attackerCharacterOwner}");
+#endif
             int sonorousCount = attackerCharacterOwner.inventory.GetItemCountEffective(DLC2Content.Items.ItemDropChanceOnKill); // count the amount of Sonorous Whispers
             if (sonorousCount > 0)
             {
@@ -78,7 +111,7 @@ namespace DroneOnKillPlugin
                     droppedItem._pickupState = new UniquePickup(droppedPickupIndex);
                     droppedItem.pickup = new UniquePickup(droppedPickupIndex);
                     droppedItem.position = report.victim.body.corePosition;
-                    RoR2.GenericPickupController.CreatePickup(droppedItem);
+                    GenericPickupController.CreatePickup(droppedItem);
                 } //spawn item without momentum (sonorous item)
                 // vanilla sonorous also rolls seperately for elite and champion
                 if (report.victimIsChampion) // if champion, guaranteed item
@@ -87,7 +120,7 @@ namespace DroneOnKillPlugin
                     droppedItem._pickupState = new UniquePickup(droppedPickupIndex);
                     droppedItem.pickup = new UniquePickup(droppedPickupIndex);
                     droppedItem.position = report.victim.body.corePosition;
-                    RoR2.GenericPickupController.CreatePickup(droppedItem);
+                    GenericPickupController.CreatePickup(droppedItem);
                 } //spawn item without momentum (sonorous item)
             }
             return;
@@ -223,12 +256,12 @@ namespace DroneOnKillPlugin
             activeAllies[(int)DLC3Content.BodyPrefabs.BombardmentDroneBody.bodyIndex] = ModConfig.bombardmentDroneActive.Value; //26
 
             //these need additional logic
-            //activeAllies[(int)] = ModConfig.maskMinionsActive.Value;
-            //activeAllies[(int)] = ModConfig.gooboJRActive.Value;
+            specialSettings[(int)specialSetting.happyMask] = ModConfig.maskMinionsActive.Value;
+            specialSettings[(int)specialSetting.goobo] = ModConfig.gooboJRActive.Value;
+            specialSettings[(int)specialSetting.onlySDP] = ModConfig.onlyWhenSpareParts.Value;
 
             //additional settings (different list)
-            //activeAllies[(int)] = ModConfig.engiTurretDoubleDrop.Value; //
-            //activeAllies[(int)] = ModConfig.engiTurretZoeaActive.Value;
+            specialSettings[(int)specialSetting.turretDouble] = ModConfig.engiTurretDoubleDrop.Value; //
 
 #if DEBUG
             Log.Info($"Engi Stationary Turret: {RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex}"); //77
