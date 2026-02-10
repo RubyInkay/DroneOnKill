@@ -59,7 +59,7 @@ namespace DroneOnKillPlugin
         public static ConfigEntry<bool> bombardmentDroneActive;
 
         //Special
-        public static ConfigEntry<bool> engiTurretDoubleDrop;
+        public static ConfigEntry<bool> allyDoubleDrop;
         public static ConfigEntry<bool> onlyWhenSpareParts;
 
         public static void Init()
@@ -124,7 +124,7 @@ namespace DroneOnKillPlugin
             tc280DroneActive = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Drones, "TC-280 Prototype"), true, new ConfigDescription("Execute the item roll for TC-280 Prototypes"));
 
         // Special
-            engiTurretDoubleDrop = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Ignore ally inventory"), false, new ConfigDescription("Execute the item roll even if ally already has a Sonorous Whispers"));
+            allyDoubleDrop = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Ignore ally inventory"), false, new ConfigDescription("Execute the item roll even if ally already has a Sonorous Whispers"));
             onlyWhenSpareParts = sonorousDronesConfig.BindRoOBool(new ConfigDefinition(Special, "Only when Spare Drone Parts"), false, new ConfigDescription("Execute the item roll only when you have Spare Drone Parts"));
         }
 

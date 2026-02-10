@@ -29,7 +29,7 @@ namespace DroneOnKillPlugin
 
         private enum specialSetting
         {
-            turretDouble = 0,
+            allyDouble = 0,
             onlySDP = 1,
             goobo = 2,
             happyMask = 3
@@ -65,12 +65,12 @@ namespace DroneOnKillPlugin
             if(activeAllies[(int)attackerCharacterBody.bodyIndex]==false || activeAllies[(int)attackerCharacterBody.bodyIndex] == null)
             {
                 if (!specialSettings[(int)specialSetting.happyMask])
-                {
+                { // Happiest mask ghost
                     if (attackerCharacterBody.inventory.GetItemCountEffective(RoR2Content.Items.Ghost) >= 1)
                         return;
                 }
                 if(!specialSettings[(int)specialSetting.goobo])
-                {
+                { // Goobo Jr. clone
                     if (attackerCharacterBody.inventory.GetItemCountEffective(DLC1Content.Items.GummyCloneIdentifier) >= 1)
                         return;
                 }
@@ -85,11 +85,11 @@ namespace DroneOnKillPlugin
 
             if (!attackerCharacterOwner || 
                 (!attackerCharacterOwner.isPlayerControlled && 
-                (!specialSettings[(int)specialSetting.turretDouble] && 
+                (!specialSettings[(int)specialSetting.allyDouble] && 
                 !(attackerCharacterBody == RoR2Content.BodyPrefabs.EngiWalkerTurretBody || 
                 attackerCharacterBody == RoR2Content.BodyPrefabs.EngiTurretBody)))) //not a player minion
                 return;
-            if (!specialSettings[(int)specialSetting.turretDouble] && (attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex || attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex))
+            if (!specialSettings[(int)specialSetting.allyDouble] && (attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex || attackerCharacterBody.bodyIndex == RoR2Content.BodyPrefabs.EngiWalkerTurretBody.bodyIndex))
                 return; //engi turrets have their own sonorous, clover, ultimate meal, purity and eulogy zero
 #if DEBUG
             Log.Debug($"Owner of {attackerCharacterBody} is {attackerCharacterOwner}");
@@ -261,7 +261,7 @@ namespace DroneOnKillPlugin
             specialSettings[(int)specialSetting.onlySDP] = ModConfig.onlyWhenSpareParts.Value;
 
             //additional settings (different list)
-            specialSettings[(int)specialSetting.turretDouble] = ModConfig.engiTurretDoubleDrop.Value; //
+            specialSettings[(int)specialSetting.allyDouble] = ModConfig.allyDoubleDrop.Value; //
 
 #if DEBUG
             Log.Info($"Engi Stationary Turret: {RoR2Content.BodyPrefabs.EngiTurretBody.bodyIndex}"); //77
